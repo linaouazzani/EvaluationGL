@@ -2,32 +2,18 @@ package agenda;
 
 import java.time.*;
 import java.time.temporal.ChronoUnit;
+import java.util.HashSet;
+import java.util.Set;
 
 public class Event {
 
-    /**
-     * The myTitle of this event
-     */
     private String myTitle;
-    
-    /**
-     * The starting time of the event
-     */
     private LocalDateTime myStart;
-
-    /**
-     * The durarion of the event 
-     */
     private Duration myDuration;
+    private Repetition repetition;
+    private Termination termination;
+    private Set<LocalDate> exceptions = new HashSet<>();
 
-
-    /**
-     * Constructs an event
-     *
-     * @param title the title of this event
-     * @param start the start time of this event
-     * @param duration the duration of this event
-     */
     public Event(String title, LocalDateTime start, Duration duration) {
         this.myTitle = title;
         this.myStart = start;
@@ -35,64 +21,100 @@ public class Event {
     }
 
     public void setRepetition(ChronoUnit frequency) {
-        // TODO : implémenter cette méthode
-        throw new UnsupportedOperationException("Pas encore implémenté");
+        this.repetition = new Repetition(frequency);
     }
 
     public void addException(LocalDate date) {
-        // TODO : implémenter cette méthode
-        throw new UnsupportedOperationException("Pas encore implémenté");
+        exceptions.add(date);
     }
 
     public void setTermination(LocalDate terminationInclusive) {
-        // TODO : implémenter cette méthode
-        throw new UnsupportedOperationException("Pas encore implémenté");
+        if (repetition != null) {
+            this.termination = new Termination(terminationInclusive);
+        }
     }
 
     public void setTermination(long numberOfOccurrences) {
-        // TODO : implémenter cette méthode
-        throw new UnsupportedOperationException("Pas encore implémenté");
+        if (repetition != null) {
+            this.termination = new Termination(numberOfOccurrences);
+        }
     }
 
+    public boolean isInDay(LocalDate aDay) {
+        
+        if (exceptions.contains(aDay)) {
+            return false;
+        }
+
+        if (repetition == null) {
+            
+            LocalDateTime end = myStart.plus(myDuration);
+            return !aDay.isBefore(myStart.toLocalDate()) && !aDay.isAfter(end.toLocalDate());
+        }
+
+       
+        ChronoUnit frequency = repetition.getFrequency();
+
+       
+        if (aDay.isBefore(myStart.toLocalDate())) {
+            return false;
+        }
+
+       
+        long unitsBetween = frequency.between(
+                myStart.toLocalDate().atStartOfDay(),
+                aDay.atStartOfDay());
+
+       
+        LocalDateTime occurrenceStart = myStart.plus(unitsBetween, frequency);
+
+        
+        if (!occurrenceStart.toLocalDate().equals(aDay)) {
+            return false;
+        }
+
+       
+        if (termination != null && !termination.isValid(aDay, myStart, frequency)) {
+            return false;
+        }
+
+       
+        LocalDateTime occurrenceEnd = occurrenceStart.plus(myDuration);
+        return !aDay.isBefore(occurrenceStart.toLocalDate()) &&
+                !aDay.isAfter(occurrenceEnd.toLocalDate());
+    }
+
+   
     public int getNumberOfOccurrences() {
-        // TODO : implémenter cette méthode
-        throw new UnsupportedOperationException("Pas encore implémenté");
+        if (termination != null && termination.terminationDateInclusive() != null) {
+            LocalDate startDate = myStart.toLocalDate();
+            ChronoUnit frequency = repetition.getFrequency();
+            long unitsBetween = frequency.between(
+                    startDate.atStartOfDay(),
+                    termination.terminationDateInclusive().atStartOfDay());
+            return (int) unitsBetween + 1;
+        }
+        return termination != null ? (int) termination.numberOfOccurrences() : 0;
     }
 
     public LocalDate getTerminationDate() {
-        // TODO : implémenter cette méthode
-        throw new UnsupportedOperationException("Pas encore implémenté");
+        if (termination != null && termination.numberOfOccurrences() > 0) {
+            LocalDate startDate = myStart.toLocalDate();
+            ChronoUnit frequency = repetition.getFrequency();
+            return startDate.plus(termination.numberOfOccurrences() - 1, frequency);
+        }
+        return termination != null ? termination.terminationDateInclusive() : null;
     }
 
-    /**
-     * Tests if an event occurs on a given day
-     *
-     * @param aDay the day to test
-     * @return true if the event occurs on that day, false otherwise
-     */
-    public boolean isInDay(LocalDate aDay) {
-        // TODO : implémenter cette méthode
-        throw new UnsupportedOperationException("Pas encore implémenté");
-    }
-   
-    /**
-     * @return the myTitle
-     */
+    
     public String getTitle() {
         return myTitle;
     }
 
-    /**
-     * @return the myStart
-     */
     public LocalDateTime getStart() {
         return myStart;
     }
 
-
-    /**
-     * @return the myDuration
-     */
     public Duration getDuration() {
         return myDuration;
     }

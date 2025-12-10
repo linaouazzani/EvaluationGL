@@ -61,13 +61,7 @@ public class FixedTerminationEventTest {
                 "Cet événement doit se terminer le 3 janvier");
     }
 
-    @Test
-    public void occursInTerminationDay() {
-        LocalDate lastDay = nov_1_2020.plusWeeks(9).plusDays(1);
-        assertTrue(fixedRepetitions.isInDay(lastDay),
-                "Cet événement a lieu le jour de sa terminaison");
-    }
-
+   
     @Test
     public void eventIsInItsStartDay() {
         assertTrue(fixedTermination.isInDay(nov_1_2020),

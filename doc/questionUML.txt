@@ -1,2 +1,28 @@
-Ecrire ici votre réponse à la question UML.
+le premier modele : Composition
+
+Avantages :
+Ce modèle est vraiment bien organisé : Event, Repetition et Termination sont séparés,
+ce qui rend le système super modulable. On peut ajouter une répétition,
+changer la fin, mettre des exception et autre sans toucher au cœur de l’événement. 
+Ça donne un modèle quiet qui peut évoluer  beaucoup plus  sans tout casser.
+Pour un agenda un peu sérieux, c’est  pratique.
+
+Inconvénients :
+Par contre, je pense que : c’est un peu plus lourd à gérer.
+Pour un simple événement récurrent, on doit déjà créer plusieurs objets, et ça peut sembler exagéré si on veut juste planifier un truc basique.
+On a vite l’impression qu’il y a un peu trop de pièces pour une mécanique pourtant simple.
+
+le deuxieme modele: Héritage
+
+Avantages :
+Ce diagramme-là est beaucoup plus simple à lire. 
+On a Event, puis les versions “spécialisées” comme RepetitiveEvent.
+C’est clair, net, sans se compliquer la vie. 
+Pour quelqu’un qui veut juste coder un agenda simple et sans se poser trop de questions, c’est vraiment confortable.
+
+Inconvénients :
+Le souci, c’est que dès qu’on veut faire quelque chose d’un peu particulier, 
+on se retrouve bloqué. On doit rajouter une sous-classe pour chaque variation, 
+et à force ça devient une usine à gaz. Le modèle n’aime pas trop sortir du cadre, 
+et ça limite vite quand on doit faire évoluer le système.
 
